@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Will You Be My Valentine?</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Floating hearts */
+    .heart {
+      position: fixed;
+      bottom: -20px;
+      font-size: 20px;
+      animation: floatUp 8s linear infinite;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(0); opacity: 0.7; }
+      to { transform: translateY(-110vh); opacity: 0; }
+    }
+
+    .card {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      max-width: 420px;
+      width: 90%;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 { color: #ff4d6d; }
+
+    .buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+      position: relative;
+    }
+
+    button {
+      padding: 14px 24px;
+      border: none;
+      border-radius: 30px;
+      font-size: 18px;
+      cursor: pointer;
+      background: #ff4d6d;
+      color: white;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    }
+
+    .hidden { display: none; }
+
+    .second-page {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 3;
+    }
+
+    .content {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      max-width: 750px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+
+    .message { font-size: 18px; line-height: 1.6; }
+
+    .photos {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .photos img {
+      width: 160px;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 15px;
+      background: #eee;
+    }
+
+    .nav {
+      margin-top: 20px;
+    }
+
+    .nav button {
+      background: #ff85a2;
+      margin: 5px;
+    }
+
+    @media (max-width: 500px) {
+      .buttons { flex-direction: column; }
+      button { width: 100%; }
+      .photos { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating hearts container -->
+  <div id="hearts"></div>
+
+  <div class="card" id="firstPage">
+    <h1>Do you want to go out with me?</h1>
+    <div class="buttons">
+      <button onclick="showSecondPage()">Yes</button>
+      <button id="playfulYes">Yes</button>
+    </div>
+  </div>
+
+  <div class="second-page hidden" id="secondPage">
+    <div class="content">
+      <h2>My Valentine Message</h2>
+
+      <!-- FULL POEM PAGE -->
+      <div class="message" id="poemPage">
+        <!-- Write your full 200–300 word poem here -->
+        Your poem goes here. Replace this text with your own words.
+      </div>
+
+      <div class="nav">
+        <button onclick="showPage(1)">1</button>
+        <button onclick="showPage(2)">2</button>
+        <button onclick="showPage(3)">3</button>
+      </div>
+
+      <div class="photos">
+        <!-- Replace these with your own images if you want -->
+        <img src="teddy.jpg" alt="Teddy Bear" />
+        <img src="panda.jpg" alt="Panda" />
+        <img src="hellokitty.jpg" alt="Hello Kitty" />
+        <img src="barbie.jpg" alt="Barbie" />
+        <img src="tiramisu.jpg" alt="Tiramisu" />
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgMusic" src="music.mp3" preload="auto"></audio>
+
+  <script>
+    function showSecondPage() {
+      document.getElementById('firstPage').style.display = 'none';
+      document.getElementById('secondPage').classList.remove('hidden');
+      const music = document.getElementById('bgMusic');
+      music.play().catch(() => {});
+    }
+
+    function showPage(num) {
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById('page' + i).classList.add('hidden');
+      }
+      document.getElementById('page' + num).classList.remove('hidden');
+    }
+
+    // Playful button movement (desktop + mobile)
+    const playfulBtn = document.getElementById('playfulYes');
+    const card = document.getElementById('firstPage');
+
+    function movePlayfulButton() {
+      const cardRect = card.getBoundingClientRect();
+      const btnRect = playfulBtn.getBoundingClientRect();
+
+      const maxX = cardRect.width - btnRect.width - 20;
+      const maxY = cardRect.height - btnRect.height - 20;
+
+      const randomX = Math.random() * maxX;
+      const randomY = Math.random() * maxY;
+
+      playfulBtn.style.position = 'absolute';
+      playfulBtn.style.left = randomX + 'px';
+      playfulBtn.style.top = randomY + 'px';
+    }
+
+    playfulBtn.addEventListener('mouseenter', movePlayfulButton);
+    playfulBtn.addEventListener('touchstart', movePlayfulButton);
+
+    // Floating hearts generator
+    const heartsContainer = document.getElementById('hearts');
+    setInterval(() => {
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.textContent = '❤';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.fontSize = (16 + Math.random() * 20) + 'px';
+      heartsContainer.appendChild(heart);
+      setTimeout(() => heart.remove(), 8000);
+    }, 600);
+  </script>
+</body>
+</html>
